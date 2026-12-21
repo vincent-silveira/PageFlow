@@ -9,7 +9,7 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class ResourceFetchResponseDTO {
+public class ResourceResponseDTO {
 
     private Long id;
 

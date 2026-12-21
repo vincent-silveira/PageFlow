@@ -1,10 +1,7 @@
 package com.project.page.flow.exception;
 
 import com.project.page.flow.dto.exception.ErrorResponseDTO;
-import com.project.page.flow.exception.custom.CollectionNotFoundException;
-import com.project.page.flow.exception.custom.EmailAlreadyExistsException;
-import com.project.page.flow.exception.custom.ResourceNotFoundException;
-import com.project.page.flow.exception.custom.UserNotFoundException;
+import com.project.page.flow.exception.custom.*;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -101,7 +98,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(ResourceNotFoundException.class)
-    public ResponseEntity<ErrorResponseDTO> handleCollectionNotFoundException(
+    public ResponseEntity<ErrorResponseDTO> handleResourceNotFoundException(
             ResourceNotFoundException ex,
             HttpServletRequest request) {
 
@@ -130,6 +127,22 @@ public class GlobalExceptionHandler {
         errorResponse.setTimestamp(LocalDateTime.now());
 
         return ResponseEntity.status(HttpStatus.CONFLICT).body(errorResponse);
+
+    }
+
+    @ExceptionHandler(InvalidPaginationException.class)
+    public ResponseEntity<ErrorResponseDTO> handleInvalidPaginationException(
+            InvalidPaginationException ex,
+            HttpServletRequest request) {
+
+        ErrorResponseDTO errorResponse = new ErrorResponseDTO();
+        errorResponse.setStatus(HttpStatus.BAD_REQUEST.value());
+        errorResponse.setError(HttpStatus.BAD_REQUEST.getReasonPhrase());
+        errorResponse.setMessage(ex.getMessage());
+        errorResponse.setPath(request.getRequestURI());
+        errorResponse.setTimestamp(LocalDateTime.now());
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
 
     }
 

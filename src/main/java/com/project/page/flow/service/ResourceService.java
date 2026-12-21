@@ -1,6 +1,7 @@
 package com.project.page.flow.service;
 
-import com.project.page.flow.dto.resource.ResourceFetchResponseDTO;
+import com.project.page.flow.dto.resource.ResourceResponseDTO;
+import com.project.page.flow.dto.resource.ResourceResponsePageDTO;
 import com.project.page.flow.dto.resource.ResourceSaveRequestDTO;
 import com.project.page.flow.dto.resource.ResourceUpdateRequestDTO;
 
@@ -14,7 +15,7 @@ public interface ResourceService {
 
     void deleteResource(Long id, Long collectionId, Long userId);
 
-    ResourceFetchResponseDTO findResourceById(Long id, Long collectionId, Long userId);
+    ResourceResponseDTO findResourceById(Long id, Long collectionId, Long userId);
 
-    List<ResourceFetchResponseDTO> findAllResources(Long collectionId, Long userId);
+    ResourceResponsePageDTO findAllResources(Long collectionId, Long userId, int page, int size);
 }

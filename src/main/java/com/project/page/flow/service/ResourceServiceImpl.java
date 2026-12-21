@@ -1,8 +1,10 @@
 package com.project.page.flow.service;
 
+import com.project.page.flow.dto.resource.ResourceResponsePageDTO;
 import com.project.page.flow.exception.custom.CollectionNotFoundException;
+import com.project.page.flow.exception.custom.InvalidPaginationException;
 import com.project.page.flow.exception.custom.ResourceNotFoundException;
-import com.project.page.flow.dto.resource.ResourceFetchResponseDTO;
+import com.project.page.flow.dto.resource.ResourceResponseDTO;
 import com.project.page.flow.dto.resource.ResourceSaveRequestDTO;
 import com.project.page.flow.dto.resource.ResourceUpdateRequestDTO;
 import com.project.page.flow.entity.Collection;
@@ -79,7 +81,7 @@ public class ResourceServiceImpl implements ResourceService{
 
     @Override
     @Transactional(readOnly = true)
-    public ResourceFetchResponseDTO findResourceById(Long id, Long collectionId, Long userId) {
+    public ResourceResponseDTO findResourceById(Long id, Long collectionId, Long userId) {
         Resource resource = resourceRepository.findResourceById(id, collectionId, userId);
 
         if(resource == null){
@@ -91,9 +93,48 @@ public class ResourceServiceImpl implements ResourceService{
 
     @Override
     @Transactional(readOnly = true)
-    public List<ResourceFetchResponseDTO> findAllResources(Long collectionId, Long userId) {
-        List<Resource> resourceList = resourceRepository.findAllResources(collectionId, userId);
+    public ResourceResponsePageDTO findAllResources(
+            Long collectionId,
+            Long userId,
+            int page,
+            int size) {
 
-        return resourceMapper.toResponseDTOList(resourceList);
+        if (page < 0) {
+            throw new InvalidPaginationException("Page cannot be negative");
+        }
+
+        if (size <= 0) {
+            throw new InvalidPaginationException("Page size must be greater than zero");
+        }
+
+        if(size > 100){
+            throw new InvalidPaginationException("Page size cannot exceed 100");
+        }
+
+        Collection collection = collectionRepository
+                .findCollectionById(collectionId, userId);
+
+        if (collection == null) {
+            throw new CollectionNotFoundException(
+                    "Collection with id: " + collectionId + " not found"
+            );
+        }
+
+
+        List<Resource> resourceList = resourceRepository.findAllResources(collectionId, userId, page, size);
+        long totalResources = resourceRepository.countAllResources(collectionId, userId);
+
+        long totalPages =  totalResources / size + (totalResources % size == 0 ? 0 : 1);
+
+        ResourceResponsePageDTO responsePageDTO = new ResourceResponsePageDTO();
+        responsePageDTO.setContent(resourceMapper.toResponseDTOList(resourceList));
+        responsePageDTO.setTotalElements(totalResources);
+        responsePageDTO.setPageNumber(page);
+        responsePageDTO.setPageSize(size);
+        responsePageDTO.setTotalPages(totalPages);
+        responsePageDTO.setFirst(page == 0);
+        responsePageDTO.setLast(page >= totalPages-1);
+
+        return responsePageDTO;
     }
 }

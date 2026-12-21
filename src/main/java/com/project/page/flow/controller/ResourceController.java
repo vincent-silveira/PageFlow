@@ -1,9 +1,6 @@
 package com.project.page.flow.controller;
 
-import com.project.page.flow.dto.resource.ResourceFetchResponseDTO;
-import com.project.page.flow.dto.resource.ResourceOperationResponseDTO;
-import com.project.page.flow.dto.resource.ResourceSaveRequestDTO;
-import com.project.page.flow.dto.resource.ResourceUpdateRequestDTO;
+import com.project.page.flow.dto.resource.*;
 import com.project.page.flow.service.ResourceService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -71,22 +68,25 @@ public class ResourceController {
     }
 
     @GetMapping( value = "/{id}")
-    public ResponseEntity<ResourceFetchResponseDTO> findResource(
+    public ResponseEntity<ResourceResponseDTO> findResource(
             @PathVariable Long id,
             @PathVariable Long collectionId,
             @PathVariable Long userId){
 
-        ResourceFetchResponseDTO response = resourceService.findResourceById(id, collectionId, userId);
+        ResourceResponseDTO response = resourceService.findResourceById(id, collectionId, userId);
 
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
-    @GetMapping
-    public ResponseEntity<List<ResourceFetchResponseDTO>> findAllResources(
+    @GetMapping()
+    public ResponseEntity<ResourceResponsePageDTO> findAllResources(
             @PathVariable Long collectionId,
-            @PathVariable Long userId){
+            @PathVariable Long userId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size){
 
-        List<ResourceFetchResponseDTO> response = resourceService.findAllResources(collectionId, userId);
+       ResourceResponsePageDTO response = resourceService
+                .findAllResources(collectionId, userId, page, size);
 
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }

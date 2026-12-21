@@ -31,12 +31,26 @@ public class ResourceRepository {
                 .getSingleResultOrNull();
     }
 
-    public List<Resource> findAllResources(Long collectionId, Long userId){
+    public List<Resource> findAllResources(Long collectionId,
+                                           Long userId,
+                                           int page,
+                                           int size){
         return resourceEntityManager.createQuery(
-                "SELECT r FROM Resource r WHERE r.collection.id = :collectionId AND r.collection.user.id = :userId",
+                "SELECT r FROM Resource r WHERE r.collection.id = :collectionId AND r.collection.user.id = :userId ORDER BY r.id",
                 Resource.class)
                 .setParameter("collectionId",collectionId)
                 .setParameter("userId", userId)
+                .setFirstResult(page * size)
+                .setMaxResults(size)
                 .getResultList();
+    }
+
+    public Long countAllResources(Long collectionId, Long userId){
+        return resourceEntityManager.createQuery(
+                "SELECT count(r) FROM Resource r WHERE r.collection.id = :collectionId AND r.collection.user.id = :userId ",
+                Long.class)
+                .setParameter("collectionId", collectionId)
+                .setParameter("userId", userId)
+                .getSingleResult();
     }
 }
