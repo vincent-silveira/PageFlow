@@ -17,5 +17,8 @@ public interface ResourceService {
 
     ResourceResponseDTO findResourceById(Long id, Long collectionId, Long userId);
 
-    ResourceResponsePageDTO findAllResources(Long collectionId, Long userId, int page, int size);
+    ResourceResponsePageDTO findAllResources(
+            Long collectionId, Long userId,
+            int page, int size,
+            String sortBy, String direction);
 }

@@ -3,6 +3,7 @@ package com.project.page.flow.service;
 import com.project.page.flow.dto.resource.ResourceResponsePageDTO;
 import com.project.page.flow.exception.custom.CollectionNotFoundException;
 import com.project.page.flow.exception.custom.InvalidPaginationException;
+import com.project.page.flow.exception.custom.InvalidSortingException;
 import com.project.page.flow.exception.custom.ResourceNotFoundException;
 import com.project.page.flow.dto.resource.ResourceResponseDTO;
 import com.project.page.flow.dto.resource.ResourceSaveRequestDTO;
@@ -97,7 +98,9 @@ public class ResourceServiceImpl implements ResourceService{
             Long collectionId,
             Long userId,
             int page,
-            int size) {
+            int size,
+            String sortBy,
+            String direction) {
 
         if (page < 0) {
             throw new InvalidPaginationException("Page cannot be negative");
@@ -111,6 +114,14 @@ public class ResourceServiceImpl implements ResourceService{
             throw new InvalidPaginationException("Page size cannot exceed 100");
         }
 
+        if(!(sortBy.equals("title") || sortBy.equals("createdAt"))){
+            throw new InvalidSortingException("Invalid sorting field: " + sortBy);
+        }
+
+        if(!(direction.equalsIgnoreCase("ASC") || direction.equalsIgnoreCase("DESC"))){
+            throw new InvalidSortingException("Invalid sorting direction: " + direction);
+        }
+
         Collection collection = collectionRepository
                 .findCollectionById(collectionId, userId);
 
@@ -121,7 +132,7 @@ public class ResourceServiceImpl implements ResourceService{
         }
 
 
-        List<Resource> resourceList = resourceRepository.findAllResources(collectionId, userId, page, size);
+        List<Resource> resourceList = resourceRepository.findAllResources(collectionId, userId, page, size, sortBy, direction);
         long totalResources = resourceRepository.countAllResources(collectionId, userId);
 
         long totalPages =  totalResources / size + (totalResources % size == 0 ? 0 : 1);

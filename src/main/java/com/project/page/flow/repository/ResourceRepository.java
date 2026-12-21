@@ -34,9 +34,22 @@ public class ResourceRepository {
     public List<Resource> findAllResources(Long collectionId,
                                            Long userId,
                                            int page,
-                                           int size){
+                                           int size,
+                                           String sortBy,
+                                           String direction){
+
+
+
+        String query = "SELECT r FROM Resource r " +
+                "WHERE r.collection.id = :collectionId " +
+                "AND r.collection.user.id = :userId " +
+                "ORDER BY r." + sortBy + " " + direction.toUpperCase() +
+                ", r.id ASC";
+
+
+
         return resourceEntityManager.createQuery(
-                "SELECT r FROM Resource r WHERE r.collection.id = :collectionId AND r.collection.user.id = :userId ORDER BY r.id",
+                query,
                 Resource.class)
                 .setParameter("collectionId",collectionId)
                 .setParameter("userId", userId)
