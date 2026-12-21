@@ -26,8 +26,8 @@ public class Collection {
     @Column( nullable = false, length = 100)
     private String name;
 
-    @Lob
-    @Column( nullable = false )
+
+    @Column( nullable = true, columnDefinition = "TEXT")
     private String description;
 
     @ManyToOne(fetch = FetchType.LAZY)

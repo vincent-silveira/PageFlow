@@ -1,10 +1,9 @@
 package com.project.page.flow.entity;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
+
+import java.time.LocalDateTime;
 
 @Getter
 @Setter
@@ -31,4 +30,14 @@ public class Resource {
     @ManyToOne( fetch = FetchType.LAZY)
     @JoinColumn(name = "collection_id", nullable = false)
     private Collection collection;
+
+    @Setter(AccessLevel.NONE)
+    @Column(nullable = false, updatable = false)
+    private LocalDateTime createdAt;
+
+
+    @PrePersist
+    protected void onCreate(){
+        createdAt = LocalDateTime.now();
+    }
 }
