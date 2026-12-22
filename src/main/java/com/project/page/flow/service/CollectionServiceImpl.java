@@ -34,47 +34,51 @@ public class CollectionServiceImpl implements CollectionService{
     @Override
     @Transactional
     public void saveCollection(CollectionSaveRequestDTO dto, Long userId) {
-        User user = userRepository.findUser(userId);
 
-        if(user == null)
-            throw new UserNotFoundException("User with id: " + userId + " not found");
+        User user = userRepository
+                .findById(userId)
+                .orElseThrow(() -> new UserNotFoundException
+                        ("User with id: " + userId + " not found"));
+
 
         Collection collection = collectionMapper.toSaveEntity(dto);
         collection.setUser(user);
 
-        collectionRepository.saveCollection(collection);
+        collectionRepository.save(collection);
     }
 
     @Override
     @Transactional
     public void updateCollection(Long id, CollectionUpdateRequestDTO dto, Long userId) {
-        Collection collection = collectionRepository.findCollectionById(id, userId);
-
-        if(collection == null)
-            throw new CollectionNotFoundException("Collection with id: " + id + " not found");
+        Collection collection = collectionRepository
+                .findByIdAndUserId(id, userId)
+                .orElseThrow( () -> new CollectionNotFoundException
+                        ("Collection with id: " + id + " not found"));
 
         collection.setName(dto.getName());
         collection.setDescription(dto.getDescription());
+
     }
 
     @Override
     @Transactional
     public void deleteCollection(Long id, Long userId) {
-        Collection collection = collectionRepository.findCollectionById(id, userId);
 
-        if(collection == null)
-            throw new CollectionNotFoundException("Collection with id: " + id + " not found");
+        Collection collection = collectionRepository
+                .findByIdAndUserId(id, userId)
+                .orElseThrow( () -> new CollectionNotFoundException
+                        ("Collection with id: " + id + " not found"));
 
-        collectionRepository.deleteCollection(collection);
+        collectionRepository.delete(collection);
     }
 
     @Override
     @Transactional(readOnly = true)
     public CollectionFetchResponseDTO findCollectionById(Long id, Long userId) {
-        Collection collection = collectionRepository.findCollectionById(id, userId);
-
-        if(collection == null)
-            throw new CollectionNotFoundException("Collection with id: " + id + " not found");
+        Collection collection = collectionRepository
+                .findByIdAndUserId(id, userId)
+                .orElseThrow( () -> new CollectionNotFoundException
+                        ("Collection with id: " + id + " not found"));
 
         return collectionMapper.toResponseDTO(collection);
     }
@@ -82,8 +86,15 @@ public class CollectionServiceImpl implements CollectionService{
     @Override
     @Transactional( readOnly = true )
     public List<CollectionFetchResponseDTO> findAllCollections(Long userId) {
-        List<Collection> collectionList = collectionRepository.findAllCollections(userId);
 
-        return collectionMapper.toResponseDTOList(collectionList);
+        userRepository
+                .findById(userId)
+                .orElseThrow(() -> new UserNotFoundException
+                        ("User with id: " + userId + " not found"));;
+
+        List<Collection> collections = collectionRepository
+                .findAllByUserId(userId);
+
+        return collectionMapper.toResponseDTOList(collections);
     }
 }

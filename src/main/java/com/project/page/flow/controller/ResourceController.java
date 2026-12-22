@@ -89,7 +89,7 @@ public class ResourceController {
             @RequestParam(required = false) String search){
 
        ResourceResponsePageDTO response = resourceService
-                .findAllResources(collectionId, userId, page, size, sortBy, direction, search);
+                .findAllResources(collectionId, userId);
 
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }

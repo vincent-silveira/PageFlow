@@ -37,30 +37,30 @@ public class ResourceServiceImpl implements ResourceService{
     @Override
     @Transactional
     public void saveResource(ResourceSaveRequestDTO dto,
-                             Long collectionId, Long userId) {
+                             Long collectionId,
+                             Long userId) {
         Collection collection = collectionRepository
-                .findCollectionById(collectionId, userId);
-
-        if(collection == null)
-            throw new CollectionNotFoundException("Collection with id: " + collectionId + " not found");
+                .findByIdAndUserId(collectionId, userId)
+                .orElseThrow( () -> new CollectionNotFoundException
+                        ("Collection with id: " + collectionId + " not found"));
 
         Resource resource = resourceMapper.toEntity(dto);
         resource.setCollection(collection);
 
-        resourceRepository.saveResource(resource);
+        resourceRepository.save(resource);
     }
 
     @Override
     @Transactional
     public void updateResource(Long id,
                                ResourceUpdateRequestDTO dto,
-                               Long collectionId, Long userId) {
+                               Long collectionId,
+                               Long userId) {
 
-        Resource resource = resourceRepository.findResourceById(id, collectionId, userId);
-
-        if(resource == null){
-            throw new ResourceNotFoundException("Resource with id: " + id + " not found");
-        }
+        Resource resource = resourceRepository
+                .findByIdAndCollection_IdAndCollection_User_Id(id, collectionId, userId)
+                .orElseThrow(() -> new ResourceNotFoundException
+                        ("Resource with id: " + id + " not found"));
 
         resource.setTitle(dto.getTitle());
         resource.setContent(dto.getContent());
@@ -71,23 +71,21 @@ public class ResourceServiceImpl implements ResourceService{
     @Override
     @Transactional
     public void deleteResource(Long id, Long collectionId, Long userId) {
-        Resource resource = resourceRepository.findResourceById(id, collectionId, userId);
+        Resource resource = resourceRepository
+                .findByIdAndCollection_IdAndCollection_User_Id(id, collectionId, userId)
+                .orElseThrow(() -> new ResourceNotFoundException
+                        ("Resource with id: " + id + " not found"));
 
-        if(resource == null){
-            throw new ResourceNotFoundException("Resource with id: " + id + " not found");
-        }
-
-        resourceRepository.deleteResource(resource);
+        resourceRepository.delete(resource);
     }
 
     @Override
     @Transactional(readOnly = true)
     public ResourceResponseDTO findResourceById(Long id, Long collectionId, Long userId) {
-        Resource resource = resourceRepository.findResourceById(id, collectionId, userId);
-
-        if(resource == null){
-            throw new ResourceNotFoundException("Resource with id: " + id + " not found");
-        }
+        Resource resource = resourceRepository
+                .findByIdAndCollection_IdAndCollection_User_Id(id, collectionId, userId)
+                .orElseThrow(() -> new ResourceNotFoundException
+                        ("Resource with id: " + id + " not found"));
 
         return resourceMapper.toResponseDTO(resource);
     }
@@ -96,58 +94,18 @@ public class ResourceServiceImpl implements ResourceService{
     @Transactional(readOnly = true)
     public ResourceResponsePageDTO findAllResources(
             Long collectionId,
-            Long userId,
-            int page,
-            int size,
-            String sortBy,
-            String direction,
-            String search) {
-
-        if (page < 0) {
-            throw new InvalidPaginationException("Page cannot be negative");
-        }
-
-        if (size <= 0) {
-            throw new InvalidPaginationException("Page size must be greater than zero");
-        }
-
-        if(size > 100){
-            throw new InvalidPaginationException("Page size cannot exceed 100");
-        }
-
-        if(!(sortBy.equals("title") || sortBy.equals("createdAt"))){
-            throw new InvalidSortingException("Invalid sorting field: " + sortBy);
-        }
-
-        if(!(direction.equalsIgnoreCase("ASC") || direction.equalsIgnoreCase("DESC"))){
-            throw new InvalidSortingException("Invalid sorting direction: " + direction);
-        }
-
-        String searchParameter = (search == null || search.trim().isBlank()) ? null : "%" + search.trim() + "%";
+            Long userId) {
 
         Collection collection = collectionRepository
-                .findCollectionById(collectionId, userId);
+                .findByIdAndUserId(collectionId, userId)
+                .orElseThrow( () -> new CollectionNotFoundException
+                        ("Collection with id: " + collectionId + " not found"));
 
-        if (collection == null) {
-            throw new CollectionNotFoundException(
-                    "Collection with id: " + collectionId + " not found"
-            );
-        }
-
-
-        List<Resource> resourceList = resourceRepository.findAllResources(collectionId, userId, page, size, sortBy, direction, searchParameter);
-        long totalResources = resourceRepository.countAllResources(collectionId, userId, searchParameter);
-
-        long totalPages =  totalResources / size + (totalResources % size == 0 ? 0 : 1);
+        List<Resource> resources = resourceRepository.
+                findAllResourcesByCollection_IdAndCollection_User_Id(collectionId, userId);
 
         ResourceResponsePageDTO responsePageDTO = new ResourceResponsePageDTO();
-        responsePageDTO.setContent(resourceMapper.toResponseDTOList(resourceList));
-        responsePageDTO.setTotalElements(totalResources);
-        responsePageDTO.setPageNumber(page);
-        responsePageDTO.setPageSize(size);
-        responsePageDTO.setTotalPages(totalPages);
-        responsePageDTO.setFirst(page == 0);
-        responsePageDTO.setLast(page >= totalPages-1);
+        responsePageDTO.setContent(resourceMapper.toResponseDTOList(resources));
 
         return responsePageDTO;
     }
