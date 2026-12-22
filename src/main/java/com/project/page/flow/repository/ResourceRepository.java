@@ -17,4 +17,11 @@ public interface ResourceRepository extends JpaRepository<Resource, Long> {
     Page<Resource> findAllByCollection_IdAndCollection_User_Id
             (Long collectionId, Long userId, Pageable pageable);
 
+
+    Page<Resource> findByCollection_IdAndCollection_User_IdAndTitleContainingIgnoreCase(
+            Long collectionId,
+            Long userId,
+            String title,
+            Pageable pageable
+    );
 }

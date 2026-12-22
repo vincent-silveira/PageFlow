@@ -102,7 +102,8 @@ public class ResourceServiceImpl implements ResourceService{
             int page,
             int size,
             String sortBy,
-            String direction) {
+            String direction,
+            String search) {
 
         if (page < 0 || size <= 0) {
             throw new InvalidPaginationException(
@@ -141,9 +142,14 @@ public class ResourceServiceImpl implements ResourceService{
                         ("Collection with id: " + collectionId + " not found"));
 
 
-
-        Page<Resource> resources = resourceRepository.
-                findAllByCollection_IdAndCollection_User_Id(collectionId, userId, pageable);
+        System.out.println(search);
+        Page<Resource> resources = (search == null || search.isBlank()) ?
+                resourceRepository.
+                findAllByCollection_IdAndCollection_User_Id(collectionId, userId, pageable)
+                :
+                resourceRepository.
+                        findByCollection_IdAndCollection_User_IdAndTitleContainingIgnoreCase
+                                (collectionId, userId, search.trim(), pageable);
 
         if (resources.getTotalElements() > 0 &&
                 page >= resources.getTotalPages()) {

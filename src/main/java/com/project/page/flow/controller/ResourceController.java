@@ -91,14 +91,16 @@ public class ResourceController {
             @RequestParam(defaultValue = "8") int size,
 
             @RequestParam(defaultValue = "id") String sortBy,
-            @RequestParam(defaultValue = "asc") String direction){
+            @RequestParam(defaultValue = "asc") String direction,
+            @RequestParam(required = false) String search){
 
 
 
         ResourceResponsePageDTO response = resourceService
                 .findAllResources(collectionId, userId,
                         page, size,
-                        sortBy, direction);
+                        sortBy, direction,
+                        search);
 
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
