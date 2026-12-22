@@ -85,10 +85,11 @@ public class ResourceController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(defaultValue = "createdAt") String sortBy,
-            @RequestParam(defaultValue = "DESC") String direction){
+            @RequestParam(defaultValue = "DESC") String direction,
+            @RequestParam(required = false) String search){
 
        ResourceResponsePageDTO response = resourceService
-                .findAllResources(collectionId, userId, page, size, sortBy, direction);
+                .findAllResources(collectionId, userId, page, size, sortBy, direction, search);
 
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }

@@ -100,7 +100,8 @@ public class ResourceServiceImpl implements ResourceService{
             int page,
             int size,
             String sortBy,
-            String direction) {
+            String direction,
+            String search) {
 
         if (page < 0) {
             throw new InvalidPaginationException("Page cannot be negative");
@@ -122,6 +123,8 @@ public class ResourceServiceImpl implements ResourceService{
             throw new InvalidSortingException("Invalid sorting direction: " + direction);
         }
 
+        String searchParameter = (search == null || search.trim().isBlank()) ? null : "%" + search.trim() + "%";
+
         Collection collection = collectionRepository
                 .findCollectionById(collectionId, userId);
 
@@ -132,8 +135,8 @@ public class ResourceServiceImpl implements ResourceService{
         }
 
 
-        List<Resource> resourceList = resourceRepository.findAllResources(collectionId, userId, page, size, sortBy, direction);
-        long totalResources = resourceRepository.countAllResources(collectionId, userId);
+        List<Resource> resourceList = resourceRepository.findAllResources(collectionId, userId, page, size, sortBy, direction, searchParameter);
+        long totalResources = resourceRepository.countAllResources(collectionId, userId, searchParameter);
 
         long totalPages =  totalResources / size + (totalResources % size == 0 ? 0 : 1);
 

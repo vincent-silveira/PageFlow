@@ -36,16 +36,16 @@ public class ResourceRepository {
                                            int page,
                                            int size,
                                            String sortBy,
-                                           String direction){
-
+                                           String direction,
+                                           String search){
 
 
         String query = "SELECT r FROM Resource r " +
                 "WHERE r.collection.id = :collectionId " +
                 "AND r.collection.user.id = :userId " +
+                "AND (:search IS NULL OR LOWER(r.title) LIKE LOWER(:search)) " +
                 "ORDER BY r." + sortBy + " " + direction.toUpperCase() +
                 ", r.id ASC";
-
 
 
         return resourceEntityManager.createQuery(
@@ -53,17 +53,19 @@ public class ResourceRepository {
                 Resource.class)
                 .setParameter("collectionId",collectionId)
                 .setParameter("userId", userId)
+                .setParameter("search", search)
                 .setFirstResult(page * size)
                 .setMaxResults(size)
                 .getResultList();
     }
 
-    public Long countAllResources(Long collectionId, Long userId){
+    public Long countAllResources(Long collectionId, Long userId, String search){
         return resourceEntityManager.createQuery(
-                "SELECT count(r) FROM Resource r WHERE r.collection.id = :collectionId AND r.collection.user.id = :userId ",
+                "SELECT count(r) FROM Resource r WHERE r.collection.id = :collectionId AND r.collection.user.id = :userId AND (:search IS NULL OR LOWER(r.title) LIKE LOWER(:search))",
                 Long.class)
                 .setParameter("collectionId", collectionId)
                 .setParameter("userId", userId)
+                .setParameter("search", search)
                 .getSingleResult();
     }
 }
