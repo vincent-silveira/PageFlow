@@ -15,15 +15,16 @@ public class ResourceResponsePageDTO {
 
     private List<ResourceResponseDTO> content;
 
+    private int page;
+    private int size;
+
     private long totalElements;
-
-    private int pageNumber;
-
-    private int pageSize;
-
-    private long totalPages;
+    private int totalPages;
 
     private boolean first;
-
     private boolean last;
+
+    private boolean hasNext;
+    private boolean hasPrevious;
+
 }

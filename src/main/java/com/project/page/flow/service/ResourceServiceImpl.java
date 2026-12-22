@@ -13,10 +13,14 @@ import com.project.page.flow.entity.Resource;
 import com.project.page.flow.mapper.ResourceMapper;
 import com.project.page.flow.repository.CollectionRepository;
 import com.project.page.flow.repository.ResourceRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
+import java.util.Set;
 
 @Service
 public class ResourceServiceImpl implements ResourceService{
@@ -94,19 +98,63 @@ public class ResourceServiceImpl implements ResourceService{
     @Transactional(readOnly = true)
     public ResourceResponsePageDTO findAllResources(
             Long collectionId,
-            Long userId) {
+            Long userId,
+            int page,
+            int size,
+            String sortBy,
+            String direction) {
 
-        Collection collection = collectionRepository
+        if (page < 0 || size <= 0) {
+            throw new InvalidPaginationException(
+                    "Page must be non-negative and size must be positive"
+            );
+        }
+
+        Set<String> validSortFields = Set.of(
+                "id",
+                "title",
+                "createdAt"
+        );
+
+        if (sortBy == null || !validSortFields.contains(sortBy)) {
+            throw new InvalidSortingException(
+                    "Invalid sorting field: " + sortBy
+            );
+        }
+
+        if(!(direction.equalsIgnoreCase("ASC") ||
+                direction.equalsIgnoreCase("DESC"))){
+            throw new InvalidSortingException(
+                    "Invalid sorting direction"
+            );
+        }
+
+        Pageable pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by(Sort.Direction.fromString(direction), sortBy));
+
+
+        collectionRepository
                 .findByIdAndUserId(collectionId, userId)
                 .orElseThrow( () -> new CollectionNotFoundException
                         ("Collection with id: " + collectionId + " not found"));
 
-        List<Resource> resources = resourceRepository.
-                findAllResourcesByCollection_IdAndCollection_User_Id(collectionId, userId);
 
-        ResourceResponsePageDTO responsePageDTO = new ResourceResponsePageDTO();
-        responsePageDTO.setContent(resourceMapper.toResponseDTOList(resources));
 
-        return responsePageDTO;
+        Page<Resource> resources = resourceRepository.
+                findAllByCollection_IdAndCollection_User_Id(collectionId, userId, pageable);
+
+        if (resources.getTotalElements() > 0 &&
+                page >= resources.getTotalPages()) {
+
+            throw new InvalidPaginationException(
+                    "Requested page " + page
+                            + " does not exist. Total pages available: "
+                            + resources.getTotalPages()
+            );
+        }
+
+        return  resourceMapper.toPageResponseDTO(resources);
     }
 }

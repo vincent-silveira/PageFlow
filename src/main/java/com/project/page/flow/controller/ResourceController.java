@@ -1,8 +1,13 @@
 package com.project.page.flow.controller;
 
 import com.project.page.flow.dto.resource.*;
+import com.project.page.flow.exception.custom.InvalidPaginationException;
 import com.project.page.flow.service.ResourceService;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -83,13 +88,17 @@ public class ResourceController {
             @PathVariable Long collectionId,
             @PathVariable Long userId,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size,
-            @RequestParam(defaultValue = "createdAt") String sortBy,
-            @RequestParam(defaultValue = "DESC") String direction,
-            @RequestParam(required = false) String search){
+            @RequestParam(defaultValue = "8") int size,
 
-       ResourceResponsePageDTO response = resourceService
-                .findAllResources(collectionId, userId);
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String direction){
+
+
+
+        ResourceResponsePageDTO response = resourceService
+                .findAllResources(collectionId, userId,
+                        page, size,
+                        sortBy, direction);
 
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }

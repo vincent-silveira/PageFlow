@@ -1,9 +1,11 @@
 package com.project.page.flow.mapper;
 
 import com.project.page.flow.dto.resource.ResourceResponseDTO;
+import com.project.page.flow.dto.resource.ResourceResponsePageDTO;
 import com.project.page.flow.dto.resource.ResourceSaveRequestDTO;
 import com.project.page.flow.entity.Resource;
 import org.mapstruct.Mapper;
+import org.springframework.data.domain.Page;
 
 import java.util.List;
 
@@ -14,5 +16,5 @@ public interface ResourceMapper {
 
     ResourceResponseDTO toResponseDTO(Resource resource);
 
-    List<ResourceResponseDTO> toResponseDTOList(List<Resource> resources);
+    ResourceResponsePageDTO toPageResponseDTO(Page<Resource> resources);
 }
