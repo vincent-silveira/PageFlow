@@ -31,7 +31,7 @@ public class UserServiceImpl implements UserService{
     public void saveUser(UserSaveRequestDTO userDTO) {
 
         if(userRepository
-                .findIdByEmail(userDTO.getEmail())
+                .findByEmail(userDTO.getEmail())
                 .isPresent()
         ) {
             throw new EmailAlreadyExistsException("User with this email already exists");
@@ -51,8 +51,8 @@ public class UserServiceImpl implements UserService{
                 .orElseThrow(() -> new UserNotFoundException
                         ("User with id: " + id + " not found"));
 
-        Optional<Long> fetchedUserId = userRepository
-                .findIdByEmail(userDTO.getEmail());
+        Optional<User> fetchedUserId = userRepository
+                .findByEmail(userDTO.getEmail());
 
         if(fetchedUserId.isPresent() && !fetchedUserId.get().equals(id)){
             throw new EmailAlreadyExistsException("User with this email already exists");
